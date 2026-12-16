@@ -1,4 +1,4 @@
-name: Build APK round31
+name: Build APK final-2026-12-16
 
 on:
   push:
@@ -22,13 +22,13 @@ jobs:
           java-version: "21"
       - name: Download project bundle (includes prebuilt www/ and all assets)
         run: |
-          # TODO(parent): replace https://muse.ai/files/1426614273877367/1863578374974445/6jgo0sa28pfghbcg73jrnm77/PRO-APK-Project-mobile-final-round31.zip
+          # TODO(parent): replace https://muse.ai/files/1426614273877367/1813791139696972/645w4nbd63k8z424snozickr/PRO-APK-Project-mobile-final-2026-12-16.zip
           # Muse-storage download URL of
-          # PRO-APK-Project-mobile-final-round31.zip after uploading it.
+          # PRO-APK-Project-mobile-final-final-2026-12-16.zip after uploading it.
           # Do not run this workflow until that placeholder is replaced.
-          curl -fSL --retry 3 -o /tmp/PRO-APK-Project-round31.zip "https://muse.ai/files/1426614273877367/1863578374974445/6jgo0sa28pfghbcg73jrnm77/PRO-APK-Project-mobile-final-round31.zip"
-          ls -l /tmp/PRO-APK-Project-round31.zip
-          unzip -q /tmp/PRO-APK-Project-round31.zip -d /tmp/bundle
+          curl -fSL --retry 3 -o /tmp/PRO-APK-Project-final-2026-12-16.zip "https://muse.ai/files/1426614273877367/1813791139696972/645w4nbd63k8z424snozickr/PRO-APK-Project-mobile-final-2026-12-16.zip"
+          ls -l /tmp/PRO-APK-Project-final-2026-12-16.zip
+          unzip -q /tmp/PRO-APK-Project-final-2026-12-16.zip -d /tmp/bundle
           ls /tmp/bundle/pro-apk-package/pro-mobile/www/index.html
       - name: Install dependencies
         working-directory: /tmp/bundle/pro-apk-package/pro-mobile
@@ -44,7 +44,6 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: PRO-Epoxy-ERP-round31
+          name: PRO-Epoxy-ERP-final-2026-12-16
           path: /tmp/bundle/pro-apk-package/pro-mobile/android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
-
