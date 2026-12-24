@@ -1,9 +1,10 @@
-name: Build APK debug trial final-fixed15-2026-12-20
+name: Build APK debug trial same-shape 2026-12-23
 
-# نسخة تجريبية Debug فقط بأمر أحمد 2026-12-20 («ابني تجربه apk بس» / «لحد الختم»)
-# حتى يجهز مفتاح التوقيع الإنتاجي على كمبيوتره. ليست نسخة نهائية.
-# ربط التوقيع الإنتاجي في الكود لم يُمس: assembleRelease ما زال يفشل
-# بصوت عالٍ بدون أسرار PRO_KEYSTORE_*، وهذا الـworkflow يبني Debug فقط.
+# نسخة تجريبية Debug فقط بأمر أحمد 2026-12-23:
+# «خلّص الإصلاح وطبّق نفس الشكل على الموبايل الأول وبعدين ابني»
+# «ابني الapk بنفس الشاشات بدون اي تغير نهائي»
+# ختم/مفتاح التوقيع الإنتاجي لم يُولّد بعد، لذلك Debug فقط وليست نهائية.
+# assembleRelease ما زال يفشل بصوت عالٍ بدون أسرار PRO_KEYSTORE_*.
 
 on:
   push:
@@ -25,18 +26,21 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"
-      - name: Download project bundle (includes prebuilt www/ and all assets)
+      - name: Download project bundle (prebuilt www/ and all assets)
         run: |
-          # رابط حزمة Muse storage يُدرج هنا بعد موافقة أحمد على بطاقة الرفع.
-          # الحزمة: PRO-APK-Project-mobile-final-fixed15-2026-12-20.zip
-          # SHA-256: 9548f36bd21b74bc93f0f89010d5a9a6d2661b178827a2742abbbef7380ab999
-          curl -fSL --retry 3 -o /tmp/PRO-APK-Project-final-fixed15-2026-12-20.zip "https://muse.ai/files/1426614273877367/1485859140373685/9t4v8063ugynbuvj42kx1sc3/PRO-APK-Project-mobile-final-fixed15-2026-12-20.zip"
-          ls -l /tmp/PRO-APK-Project-final-fixed15-2026-12-20.zip
-          echo "9548f36bd21b74bc93f0f89010d5a9a6d2661b178827a2742abbbef7380ab999  /tmp/PRO-APK-Project-final-fixed15-2026-12-20.zip" | sha256sum -c -
-          unzip -q /tmp/PRO-APK-Project-final-fixed15-2026-12-20.zip -d /tmp/bundle
+          # رابط تحميل الحزمة يُدرج هنا بعد موافقة أحمد على قناة الرفع ورفعها.
+          # الحزمة: PRO-APK-Project-mobile-same-shape-trial-2026-12-23.zip
+          # SHA-256: 71c7d00c20b867f7c43d09997c37224a8f7c4dd3ad362f10c6046e4a5132a987
+          curl -fSL --retry 3 -o /tmp/PRO-APK-Project-same-shape-trial-2026-12-23.zip "https://muse.ai/files/1426614273877367/2445101019653537/3veb6i0soggaezdi0jqtbkij/PRO-APK-Project-mobile-same-shape-trial-2026-12-23.zip"
+          ls -l /tmp/PRO-APK-Project-same-shape-trial-2026-12-23.zip
+          echo "71c7d00c20b867f7c43d09997c37224a8f7c4dd3ad362f10c6046e4a5132a987  /tmp/PRO-APK-Project-same-shape-trial-2026-12-23.zip" | sha256sum -c -
+          unzip -q /tmp/PRO-APK-Project-same-shape-trial-2026-12-23.zip -d /tmp/bundle
           ls /tmp/bundle/pro-mobile/www/index.html
+          ls /tmp/bundle/pro-mobile/www/renderer/master-mobile.js
+          ls /tmp/bundle/pro-mobile/www/seed.db
           ls /tmp/bundle/pro-mobile/package.json
           ls /tmp/bundle/pro-mobile/android/gradlew
+          ls /tmp/bundle/pro-mobile/android/app/src/main/assets/public/renderer/master-mobile.js
       - name: Install dependencies
         working-directory: /tmp/bundle/pro-mobile
         run: npm ci
@@ -45,7 +49,11 @@ jobs:
         run: npx cap sync android
       - name: Build debug trial APK
         working-directory: /tmp/bundle/pro-mobile/android
+        env:
+          PRO_VERSION_NAME: "1.0.1-trial-2026-12-23"
         run: |
+          export PRO_VERSION_CODE=$(( $(date +%s) / 60 ))
+          echo "versionCode=$PRO_VERSION_CODE versionName=$PRO_VERSION_NAME"
           chmod +x gradlew
           for i in 1 2 3 4 5; do ./gradlew assembleDebug --stacktrace && break || { echo "attempt $i failed"; sleep 30; [ $i -eq 5 ] && exit 1; }; done
       - name: Verify APK signature and identity
@@ -58,9 +66,9 @@ jobs:
           AAPT=$(ls "$SDK"/build-tools/*/aapt | sort -V | tail -1)
           "$APKSIGNER" verify --verbose "$APK"
           "$AAPT" dump badging "$APK" | head -5
-      - name: Upload APK
+      - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: PRO-Epoxy-ERP-debug-trial-final-fixed15-2026-12-20
+          name: PRO-Epoxy-ERP-debug-trial-same-shape-2026-12-23
           path: /tmp/bundle/pro-mobile/android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
